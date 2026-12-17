@@ -12,7 +12,10 @@
          granting it makes Android refuse IMAGE_CAPTURE. -->
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
-    <!-- Permissions needed by the integrated offline scanner and image tools. -->
+    <!-- Network access is used only when the user chooses URL-to-PDF conversion. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Permissions needed by the integrated scanner and image tools. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />

@@ -19,7 +19,7 @@ android {
     defaultConfig {
         minSdk = 26
         buildConfigField("boolean", "HAS_OCR", "true")
-        buildConfigField("boolean", "HAS_NETWORK_URL_TO_PDF", "false")
+        buildConfigField("boolean", "HAS_NETWORK_URL_TO_PDF", "true")
         buildConfigField("boolean", "HAS_MLKIT_SCANNER", "false")
         buildConfigField("String", "VERSION_NAME", "\"1.3.229\"")
         buildConfigField("int", "VERSION_CODE", "229")
