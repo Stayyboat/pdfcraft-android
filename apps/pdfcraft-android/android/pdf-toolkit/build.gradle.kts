@@ -29,10 +29,15 @@ android {
             // AGP 9 built-in Kotlin only compiles additional Kotlin sources registered
             // through AndroidSourceSet.kotlin. The upstream toolkit stores its Kotlin files
             // under directories named "java", so register those directories here.
-            kotlin.srcDirs(
+            val toolkitKotlinDirs = listOf(
                 File(toolkitSource, "app/src/main/java"),
                 File(toolkitSource, "app/src/opensource/java"),
             )
+            // AGP's Android source-set Java roots are also consumed by Kotlin/KSP.
+            // Register the imported .kt sources in both source roots so KSP-generated
+            // Room implementations compile against their source declarations.
+            java.srcDirs(*toolkitKotlinDirs.toTypedArray())
+            kotlin.srcDirs(*toolkitKotlinDirs.toTypedArray())
             // Android resource source sets must point at the resource root (the folder
             // that contains values/, drawable/, xml/, and other resource-type folders).
             // Keep this module's local themes alongside the toolkit's complete resources.
