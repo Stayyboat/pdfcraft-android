@@ -4,4 +4,8 @@
 <paths>
     <cache-path name="share" path="share/" />
     <cache-path name="camera" path="camera/" />
+    <!-- PDF Toolkit writes temporary PDFs in cacheDir and its subfolders. -->
+    <cache-path name="toolkit-cache" path="." />
+    <files-path name="toolkit-files" path="." />
+    <external-files-path name="toolkit-output" path="Documents/PDF Toolkit" />
 </paths>
