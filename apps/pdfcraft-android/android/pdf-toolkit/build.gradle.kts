@@ -26,7 +26,10 @@ android {
 
     sourceSets {
         getByName("main") {
-            java.srcDirs(
+            // AGP 9 built-in Kotlin only compiles additional Kotlin sources registered
+            // through AndroidSourceSet.kotlin. The upstream toolkit stores its Kotlin files
+            // under directories named "java", so register those directories here.
+            kotlin.srcDirs(
                 File(toolkitSource, "app/src/main/java"),
                 File(toolkitSource, "app/src/opensource/java"),
             )
