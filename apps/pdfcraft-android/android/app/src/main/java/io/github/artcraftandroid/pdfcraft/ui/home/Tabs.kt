@@ -213,7 +213,7 @@ fun ToolsTab(vm: AppViewModel) {
             HubTool(LucideIcons.Camera, "New scan", R.string.home_new_scan, R.string.home_about_scan, ToolHues.scan, setOf("Create")) { vm.startScan() },
             HubTool(LucideIcons.Combine, "Combine files", R.string.common_tool_combine, R.string.home_about_combine, ToolHues.combine, setOf("Create", "Edit")) { vm.pickFiles(io.github.artcraftandroid.pdfcraft.ui.FilePickKind.Combine) },
             HubTool(LucideIcons.LayoutGrid, "Organize pages", R.string.common_tool_organize, R.string.home_about_organize, ToolHues.organize, setOf("Edit")) { vm.toolForFile(FileTool.Organize) },
-            HubTool(LucideIcons.Crop, "Crop pages", R.string.common_tool_crop, R.string.home_about_crop, ToolHues.crop, setOf("Edit")) { vm.toolForFile(FileTool.Crop) },
+            HubTool(LucideIcons.Crop, "Crop PDF", com.yourname.pdftoolkit.R.string.tool_crop_pdf, com.yourname.pdftoolkit.R.string.desc_crop_pdf, ToolHues.crop, setOf("Edit")) { openToolkitFeature("crop_pdf") },
 
             // PDF Toolkit operations are embedded directly into this activity.
             HubTool(LucideIcons.FileText, "Merge PDF", com.yourname.pdftoolkit.R.string.tool_merge_pdf, com.yourname.pdftoolkit.R.string.desc_merge_pdfs, ToolHues.combine, setOf("Create", "Edit")) { openToolkitFeature("merge") },
