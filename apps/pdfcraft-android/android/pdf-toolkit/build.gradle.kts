@@ -6,6 +6,19 @@ plugins {
 
 val toolkitSource = rootProject.projectDir.resolve("../../../third_party/Pdf_Tools").canonicalFile
 
+// AGP 9's built-in Kotlin support needs the imported Kotlin roots registered
+// explicitly; Java sourceSets alone do not reliably expose them to KSP.
+kotlin {
+    sourceSets {
+        getByName("main") {
+            kotlin.srcDirs(
+                File(toolkitSource, "app/src/main/java"),
+                File(toolkitSource, "app/src/opensource/java"),
+            )
+        }
+    }
+}
+
 android {
     namespace = "com.yourname.pdftoolkit"
     compileSdk = 37
