@@ -32,6 +32,7 @@ android {
             )
             res.srcDir(File(toolkitSource, "app/src/main/res"))
             assets.srcDirs(
+                File(projectDir, "src/main/assets"),
                 File(toolkitSource, "app/src/main/assets"),
                 File(toolkitSource, "app/src/opensource/assets"),
             )
