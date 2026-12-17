@@ -33,11 +33,12 @@ android {
                 File(toolkitSource, "app/src/main/java"),
                 File(toolkitSource, "app/src/opensource/java"),
             )
-            // Import toolkit resources without its app-specific launcher mipmaps.
+            // Android resource source sets must point at the resource root (the folder
+            // that contains values/, drawable/, xml/, and other resource-type folders).
+            // Keep this module's local themes alongside the toolkit's complete resources.
             res.srcDirs(
-                File(toolkitSource, "app/src/main/res").listFiles { f ->
-                    f.isDirectory && !f.name.startsWith("mipmap-")
-                }?.toList().orEmpty()
+                File(projectDir, "src/main/res"),
+                File(toolkitSource, "app/src/main/res"),
             )
             assets.srcDirs(
                 File(projectDir, "src/main/assets"),
