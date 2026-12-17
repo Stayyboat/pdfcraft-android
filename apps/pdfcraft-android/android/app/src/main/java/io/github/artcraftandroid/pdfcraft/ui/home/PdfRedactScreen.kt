@@ -246,7 +246,7 @@ fun PdfRedactScreen(onNavigateBack: () -> Unit) {
                                 detectDragGestures(
                                     onDragStart = { start ->
                                         dragStart = start
-                                        selection = Rect(start, start)
+                                        selection = Rect(start.x, start.y, start.x, start.y)
                                     },
                                     onDrag = { change, _ ->
                                         change.consume()
