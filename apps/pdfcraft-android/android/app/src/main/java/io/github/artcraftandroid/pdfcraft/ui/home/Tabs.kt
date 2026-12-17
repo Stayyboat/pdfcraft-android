@@ -1,6 +1,7 @@
 package io.github.artcraftandroid.pdfcraft.ui.home
 
 import io.github.artcraftandroid.pdfcraft.ui.safeTopPadding
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,6 +54,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -171,12 +173,13 @@ private val CategoryOrder = mapOf(
 @Composable
 fun ToolsTab(vm: AppViewModel) {
     val c = pdfColors
+    val context = LocalContext.current
     val categories = listOf(
         "All" to R.string.home_category_all, "Read" to R.string.home_category_read, "Create" to R.string.home_category_create,
         "Edit" to R.string.home_category_edit, "Convert" to R.string.home_category_convert,
     )
     var cat by remember { mutableStateOf("All") }
-    val tools = remember {
+    val tools = remember(context) {
         listOf(
             HubTool(LucideIcons.Signature, "Fill & Sign", R.string.common_tool_fill_sign, R.string.home_about_fill_sign, ToolHues.sign, emptySet()) { vm.toolForFile(FileTool.FillSign) },
             HubTool(LucideIcons.MessageSquareText, "Add comment", R.string.home_tool_add_comment, R.string.home_about_comment, ToolHues.comment, emptySet()) { vm.toolForFile(FileTool.Comment) },
@@ -190,6 +193,9 @@ fun ToolsTab(vm: AppViewModel) {
             HubTool(LucideIcons.FileArchive, "Compress PDF", R.string.common_tool_compress, R.string.home_about_compress, ToolHues.compress, setOf("Convert")) { vm.toolForFile(FileTool.Compress) },
             HubTool(LucideIcons.FileOutput, "Export PDF", R.string.common_tool_export, R.string.home_about_export, ToolHues.export, setOf("Convert")) { vm.toolForFile(FileTool.Export) },
             HubTool(LucideIcons.FileLock2, "Set password", R.string.common_tool_set_password, R.string.home_about_protect, ToolHues.protect, setOf("Edit")) { vm.toolForFile(FileTool.Protect) },
+            HubTool(LucideIcons.FileText, "More PDF tools", R.string.home_toolkit, R.string.home_about_toolkit, ToolHues.export, emptySet()) {
+                context.startActivity(Intent(context, com.yourname.pdftoolkit.ui.MainActivity::class.java))
+            },
         )
     }
     Column(Modifier.fillMaxSize().safeTopPadding()) {

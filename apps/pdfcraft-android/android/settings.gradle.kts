@@ -18,8 +18,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven { url = uri("https://jitpack.io") }
     }
 }
 
 rootProject.name = "PdfCraft"
-include(":app")
+include(":app", ":pdf-toolkit")
+project(":pdf-toolkit").projectDir = file("pdf-toolkit")

@@ -1,0 +1,3 @@
+[submodule "third_party/Pdf_Tools"]
+    path = third_party/Pdf_Tools
+    url = https://github.com/Karna14314/Pdf_Tools.git

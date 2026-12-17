@@ -1,6 +1,7 @@
 package io.github.artcraftandroid.pdfcraft
 
 import android.app.Application
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import android.content.ComponentCallbacks2
 import io.github.artcraftandroid.pdfcraft.engine.Engine
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,7 @@ class PdfcraftApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         initText(this)
+        PDFBoxResourceLoader.init(this)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
