@@ -1,7 +1,6 @@
 package io.github.artcraftandroid.pdfcraft.ui.home
 
 import io.github.artcraftandroid.pdfcraft.ui.safeTopPadding
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,7 +53,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -163,26 +161,47 @@ private fun OnThisDevice(vm: AppViewModel) {
 /** A tool of the Tools tab: its tile, name and one line about it ([name] is its key, [label] what is shown). */
 private class HubTool(val icon: ImageVector, val name: String, @StringRes val label: Int, @StringRes val about: Int, val hue: Color, val categories: Set<String>, val go: () -> Unit)
 
-/** Where a category lists its tools in an order of its own (the rest keep the All order). */
+/** The order of tools within each category; All keeps the full catalog order. */
 private val CategoryOrder = mapOf(
-    "Edit" to listOf("Edit PDF", "Crop pages", "Organize pages", "Combine files", "Set password"),
-    "Convert" to listOf("Export PDF", "Compress PDF"),
+    "Read" to listOf("Read aloud", "View PDF", "OCR", "Extract Text", "View Metadata"),
+    "Create" to listOf("Create PDF", "New scan", "Merge PDF", "Images to PDF", "Scan to PDF", "HTML to PDF", "Doc to PDF", "Print Studio"),
+    "Edit" to listOf("Edit PDF", "Fill & Sign", "Add comment", "Combine files", "Organize pages", "Reorder Pages", "Rotate Pages", "Delete Pages", "Extract Pages", "Crop PDF", "Annotate PDF", "Redact PDF", "Add Watermark", "Repair PDF", "Lock PDF", "Unlock PDF", "Sign PDF", "Fill Forms", "Flatten PDF", "Page Numbers", "Set password"),
+    "Convert" to listOf("Compress PDF", "Export PDF", "PDF to Images", "Images to PDF", "Invert PDF", "Compress Image", "Resize Image", "Convert Format", "Strip Metadata"),
 )
 
-/** Tools: every tool, by category (All, Read, Create, Edit, Convert), as outlined cards. */
+/** The tools catalog: every operation is a native card in PDF Pro's existing Tools tab. */
 @Composable
 fun ToolsTab(vm: AppViewModel) {
     val c = pdfColors
-    val context = LocalContext.current
     val categories = listOf(
         "All" to R.string.home_category_all, "Read" to R.string.home_category_read, "Create" to R.string.home_category_create,
         "Edit" to R.string.home_category_edit, "Convert" to R.string.home_category_convert,
     )
     var cat by remember { mutableStateOf("All") }
-    val tools = remember(context) {
+    var activeFeatureRoute by remember { mutableStateOf<String?>(null) }
+
+    fun openToolkitFeature(toolId: String) {
+        activeFeatureRoute = com.yourname.pdftoolkit.ui.navigation.Screen.getRouteForToolId(toolId)
+    }
+
+    if (activeFeatureRoute != null) {
+        PdfToolkitFeatureHost(
+            route = activeFeatureRoute!!,
+            modifier = Modifier.fillMaxSize(),
+            onExit = { activeFeatureRoute = null },
+            onOpenPdf = { uri, _ ->
+                activeFeatureRoute = null
+                vm.open(uri)
+            },
+        )
+        return
+    }
+
+    val tools = remember {
         listOf(
-            HubTool(LucideIcons.Signature, "Fill & Sign", R.string.common_tool_fill_sign, R.string.home_about_fill_sign, ToolHues.sign, emptySet()) { vm.toolForFile(FileTool.FillSign) },
-            HubTool(LucideIcons.MessageSquareText, "Add comment", R.string.home_tool_add_comment, R.string.home_about_comment, ToolHues.comment, emptySet()) { vm.toolForFile(FileTool.Comment) },
+            // Existing PDF Pro tools remain available as first-class cards.
+            HubTool(LucideIcons.Signature, "Fill & Sign", R.string.common_tool_fill_sign, R.string.home_about_fill_sign, ToolHues.sign, setOf("Edit")) { vm.toolForFile(FileTool.FillSign) },
+            HubTool(LucideIcons.MessageSquareText, "Add comment", R.string.home_tool_add_comment, R.string.home_about_comment, ToolHues.comment, setOf("Edit")) { vm.toolForFile(FileTool.Comment) },
             HubTool(LucideIcons.Volume2, "Read aloud", R.string.common_tool_read_aloud, R.string.home_about_read_aloud, ToolHues.read, setOf("Read")) { vm.toolForFile(FileTool.ReadAloud) },
             HubTool(LucideIcons.FilePlus2, "Create PDF", R.string.common_tool_create_pdf, R.string.home_about_create, ToolHues.create, setOf("Create")) { vm.openCreate() },
             HubTool(LucideIcons.Camera, "New scan", R.string.home_new_scan, R.string.home_about_scan, ToolHues.scan, setOf("Create")) { vm.startScan() },
@@ -193,14 +212,45 @@ fun ToolsTab(vm: AppViewModel) {
             HubTool(LucideIcons.FileArchive, "Compress PDF", R.string.common_tool_compress, R.string.home_about_compress, ToolHues.compress, setOf("Convert")) { vm.toolForFile(FileTool.Compress) },
             HubTool(LucideIcons.FileOutput, "Export PDF", R.string.common_tool_export, R.string.home_about_export, ToolHues.export, setOf("Convert")) { vm.toolForFile(FileTool.Export) },
             HubTool(LucideIcons.FileLock2, "Set password", R.string.common_tool_set_password, R.string.home_about_protect, ToolHues.protect, setOf("Edit")) { vm.toolForFile(FileTool.Protect) },
-            HubTool(LucideIcons.FileText, "More PDF tools", R.string.home_toolkit, R.string.home_about_toolkit, ToolHues.export, emptySet()) {
-                context.startActivity(Intent(context, com.yourname.pdftoolkit.ui.MainActivity::class.java))
-            },
+
+            // PDF Toolkit operations are embedded directly into this activity.
+            HubTool(LucideIcons.FileText, "Merge PDF", com.yourname.pdftoolkit.R.string.tool_merge_pdf, com.yourname.pdftoolkit.R.string.desc_merge_pdfs, ToolHues.combine, setOf("Create", "Edit")) { openToolkitFeature("merge") },
+            HubTool(LucideIcons.FileText, "Split PDF", com.yourname.pdftoolkit.R.string.tool_split_pdf, com.yourname.pdftoolkit.R.string.desc_split_pdf, ToolHues.organize, setOf("Edit")) { openToolkitFeature("split") },
+            HubTool(LucideIcons.FileOutput, "PDF to Images", com.yourname.pdftoolkit.R.string.tool_pdf_to_images, com.yourname.pdftoolkit.R.string.desc_pdf_to_images, ToolHues.export, setOf("Convert")) { openToolkitFeature("pdf_to_image") },
+            HubTool(LucideIcons.Image, "Images to PDF", com.yourname.pdftoolkit.R.string.tool_images_to_pdf, com.yourname.pdftoolkit.R.string.desc_images_to_pdf, ToolHues.create, setOf("Create", "Convert")) { openToolkitFeature("image_to_pdf") },
+            HubTool(LucideIcons.LayoutGrid, "Reorder Pages", com.yourname.pdftoolkit.R.string.tool_reorder_pages, com.yourname.pdftoolkit.R.string.desc_reorder_pages, ToolHues.organize, setOf("Edit")) { openToolkitFeature("reorder") },
+            HubTool(LucideIcons.Crop, "Rotate Pages", com.yourname.pdftoolkit.R.string.tool_rotate_pages, com.yourname.pdftoolkit.R.string.desc_rotate_pages, ToolHues.crop, setOf("Edit")) { openToolkitFeature("rotate") },
+            HubTool(LucideIcons.FileText, "Delete Pages", com.yourname.pdftoolkit.R.string.tool_delete_pages, com.yourname.pdftoolkit.R.string.desc_delete_pages, ToolHues.edit, setOf("Edit")) { openToolkitFeature("delete_pages") },
+            HubTool(LucideIcons.FileText, "Extract Pages", com.yourname.pdftoolkit.R.string.tool_extract_pages, com.yourname.pdftoolkit.R.string.desc_extract_pages, ToolHues.create, setOf("Edit")) { openToolkitFeature("extract") },
+            HubTool(LucideIcons.Printer, "Print Studio", com.yourname.pdftoolkit.R.string.tool_print_studio, com.yourname.pdftoolkit.R.string.desc_print_studio, ToolHues.export, setOf("Create")) { openToolkitFeature("print_studio") },
+            HubTool(LucideIcons.FilePlus2, "HTML to PDF", com.yourname.pdftoolkit.R.string.tool_html_to_pdf, com.yourname.pdftoolkit.R.string.desc_html_to_pdf, ToolHues.create, setOf("Create", "Convert")) { openToolkitFeature("html_to_pdf") },
+            HubTool(LucideIcons.Camera, "Scan to PDF", com.yourname.pdftoolkit.R.string.tool_scan_to_pdf, com.yourname.pdftoolkit.R.string.desc_scan_to_pdf, ToolHues.scan, setOf("Create")) { openToolkitFeature("scan_to_pdf") },
+            HubTool(LucideIcons.FileText, "Doc to PDF", com.yourname.pdftoolkit.R.string.tool_doc_to_pdf, com.yourname.pdftoolkit.R.string.desc_doc_to_pdf, ToolHues.create, setOf("Create", "Convert")) { openToolkitFeature("doc_to_pdf") },
+            HubTool(LucideIcons.FileSearch, "OCR", com.yourname.pdftoolkit.R.string.tool_ocr, com.yourname.pdftoolkit.R.string.desc_ocr, ToolHues.read, setOf("Read")) { openToolkitFeature("ocr") },
+            HubTool(LucideIcons.FileSearch, "Extract Text", com.yourname.pdftoolkit.R.string.tool_extract_text, com.yourname.pdftoolkit.R.string.desc_extract_text, ToolHues.read, setOf("Read")) { openToolkitFeature("extract_text") },
+            HubTool(LucideIcons.FileLock2, "Lock PDF", com.yourname.pdftoolkit.R.string.tool_lock_pdf, com.yourname.pdftoolkit.R.string.desc_lock_pdf, ToolHues.protect, setOf("Edit")) { openToolkitFeature("lock") },
+            HubTool(LucideIcons.FileText, "Unlock PDF", com.yourname.pdftoolkit.R.string.tool_unlock_pdf, com.yourname.pdftoolkit.R.string.desc_unlock_pdf, ToolHues.protect, setOf("Edit")) { openToolkitFeature("unlock") },
+            HubTool(LucideIcons.FileText, "Add Watermark", com.yourname.pdftoolkit.R.string.tool_add_watermark, com.yourname.pdftoolkit.R.string.desc_add_watermark, ToolHues.export, setOf("Edit")) { openToolkitFeature("watermark") },
+            HubTool(LucideIcons.Signature, "Sign PDF", com.yourname.pdftoolkit.R.string.tool_sign_pdf, com.yourname.pdftoolkit.R.string.desc_sign, ToolHues.sign, setOf("Edit")) { openToolkitFeature("sign") },
+            HubTool(LucideIcons.FilePenLine, "Fill Forms", com.yourname.pdftoolkit.R.string.tool_fill_forms, com.yourname.pdftoolkit.R.string.desc_fill_forms, ToolHues.sign, setOf("Edit")) { openToolkitFeature("fill_forms") },
+            HubTool(LucideIcons.FilePenLine, "Annotate PDF", com.yourname.pdftoolkit.R.string.tool_annotate_pdf, com.yourname.pdftoolkit.R.string.desc_annotate_pdf, ToolHues.comment, setOf("Edit")) { openToolkitFeature("annotate") },
+            HubTool(LucideIcons.FileText, "Flatten PDF", com.yourname.pdftoolkit.R.string.tool_flatten_pdf, com.yourname.pdftoolkit.R.string.desc_flatten_pdf, ToolHues.edit, setOf("Edit")) { openToolkitFeature("flatten") },
+            HubTool(LucideIcons.FileText, "Invert PDF", com.yourname.pdftoolkit.R.string.tool_invert_pdf, com.yourname.pdftoolkit.R.string.desc_invert_pdf, ToolHues.edit, setOf("Convert")) { openToolkitFeature("invert_pdf") },
+            HubTool(LucideIcons.Image, "Compress Image", com.yourname.pdftoolkit.R.string.tool_image_compress, com.yourname.pdftoolkit.R.string.desc_compress_image, ToolHues.export, setOf("Convert")) { openToolkitFeature("image_compress") },
+            HubTool(LucideIcons.Image, "Resize Image", com.yourname.pdftoolkit.R.string.tool_image_resize, com.yourname.pdftoolkit.R.string.desc_resize_image, ToolHues.crop, setOf("Convert")) { openToolkitFeature("image_resize") },
+            HubTool(LucideIcons.Image, "Convert Format", com.yourname.pdftoolkit.R.string.tool_image_convert, com.yourname.pdftoolkit.R.string.desc_convert_format, ToolHues.create, setOf("Convert")) { openToolkitFeature("image_convert") },
+            HubTool(LucideIcons.Image, "Strip Metadata", com.yourname.pdftoolkit.R.string.tool_image_metadata, com.yourname.pdftoolkit.R.string.desc_strip_metadata, ToolHues.protect, setOf("Convert")) { openToolkitFeature("image_metadata") },
+            HubTool(LucideIcons.FileText, "Repair PDF", com.yourname.pdftoolkit.R.string.tool_repair_pdf, com.yourname.pdftoolkit.R.string.desc_repair_pdf, ToolHues.export, setOf("Edit")) { openToolkitFeature("repair") },
+            HubTool(LucideIcons.FileText, "Page Numbers", com.yourname.pdftoolkit.R.string.tool_page_numbers, com.yourname.pdftoolkit.R.string.desc_page_numbers, ToolHues.edit, setOf("Edit")) { openToolkitFeature("page_numbers") },
+            HubTool(LucideIcons.FileSearch, "View Metadata", com.yourname.pdftoolkit.R.string.tool_view_metadata, com.yourname.pdftoolkit.R.string.desc_view_metadata, ToolHues.read, setOf("Read")) { openToolkitFeature("metadata") },
+            HubTool(LucideIcons.FileSearch, "View PDF", com.yourname.pdftoolkit.R.string.tool_view_pdf, com.yourname.pdftoolkit.R.string.desc_view_pdf, ToolHues.read, setOf("Read")) { vm.pickFiles(io.github.artcraftandroid.pdfcraft.ui.FilePickKind.Open) },
+            HubTool(LucideIcons.FileText, "Redact PDF", R.string.home_tool_redact_pdf, R.string.home_about_redact_pdf, ToolHues.protect, setOf("Edit")) { activeFeatureRoute = "pdf_redact" },
         )
     }
+
     Column(Modifier.fillMaxSize().safeTopPadding()) {
         Text(stringResource(R.string.home_tab_tools), color = c.label, fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp))
-        // text tabs with a 2 dp underline under the chosen one
+        // Text tabs with the requested All / Read / Create / Edit / Convert categories.
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             for ((k, label) in categories) {
                 Column(Modifier.clickable(role = Role.Tab) { cat = k }.width(androidx.compose.foundation.layout.IntrinsicSize.Max)) {
