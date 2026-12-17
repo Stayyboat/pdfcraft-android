@@ -5,12 +5,6 @@ plugins {
 }
 
 val toolkitSource = rootProject.projectDir.resolve("../../../third_party/Pdf_Tools").canonicalFile
-val generatedToolkitAssets = layout.buildDirectory.dir("generated/toolkitLicenseAssets")
-val copyToolkitLicense by tasks.registering(Copy::class) {
-    from(File(toolkitSource, "LICENSE"))
-    into(generatedToolkitAssets)
-    rename { "PDF-Toolkit-APACHE-2.0.txt" }
-}
 
 android {
     namespace = "com.yourname.pdftoolkit"
@@ -40,7 +34,6 @@ android {
             assets.srcDirs(
                 File(toolkitSource, "app/src/main/assets"),
                 File(toolkitSource, "app/src/opensource/assets"),
-                generatedToolkitAssets,
             )
         }
     }
@@ -56,7 +49,6 @@ android {
     }
 }
 
-tasks.named("preBuild").configure { dependsOn(copyToolkitLicense) }
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
