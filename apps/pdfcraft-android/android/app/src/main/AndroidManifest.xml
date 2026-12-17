@@ -65,13 +65,6 @@
             </intent-filter>
         </activity>
 
-        <!-- The imported PDF Toolkit feature center is an internal screen, not a second launcher. -->
-        <activity
-            android:name="com.yourname.pdftoolkit.ui.MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-            android:exported="false"
-            android:launchMode="singleTask"
-            android:theme="@style/Theme.PDFToolkit" />
         <activity
             android:name="com.yourname.pdftoolkit.ui.crop.CustomUCropActivity"
             android:screenOrientation="portrait"
