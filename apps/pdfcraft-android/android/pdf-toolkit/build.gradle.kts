@@ -30,8 +30,12 @@ android {
                 File(toolkitSource, "app/src/main/java"),
                 File(toolkitSource, "app/src/opensource/java"),
             )
-            res.srcDir(File(toolkitSource, "app/src/main/res"))
-            res.exclude("mipmap-*/**") // Keep PDF Pro's launcher icon; the toolkit activity is not a launcher.
+            // Import toolkit resources without its app-specific launcher mipmaps.
+            res.srcDirs(
+                File(toolkitSource, "app/src/main/res").listFiles { f ->
+                    f.isDirectory && !f.name.startsWith("mipmap-")
+                }?.toList().orEmpty()
+            )
             assets.srcDirs(
                 File(projectDir, "src/main/assets"),
                 File(toolkitSource, "app/src/main/assets"),
