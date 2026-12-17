@@ -222,7 +222,7 @@ private fun LicencesScreen(vm: AppViewModel) {
     androidx.activity.compose.BackHandler { vm.showLicences = false }
     // the full texts of the bundled notices, in the order of the entries below
     val texts = remember {
-        listOf("LICENSE-lucide.txt", "OFL-Inter.txt", "OFL-DancingScript.txt", "LICENSE-foxit.txt", "LICENSE-adobe-cmaps.txt").map { name ->
+        listOf("LICENSE-pdf-tools.txt", "LICENSE-lucide.txt", "OFL-Inter.txt", "OFL-DancingScript.txt", "LICENSE-foxit.txt", "LICENSE-adobe-cmaps.txt").map { name ->
             runCatching { context.assets.open("licences/$name").bufferedReader().readText() }.getOrDefault("")
         }
     }
@@ -238,6 +238,7 @@ private fun LicencesScreen(vm: AppViewModel) {
                 Text(licence, color = c.textSecondary, fontSize = 13.sp)
             }
             entry(stringResource(R.string.root_licence_pdfcraft), stringResource(R.string.root_licence_pdfcraft_terms))
+            entry("PDF Tools", "Apache-2.0, PDF Toolkit Contributors")
             entry("UniFFI", "MPL-2.0, Mozilla")
             entry("JNA", "Apache-2.0")
             entry("AndroidX, Jetpack Compose, Kotlin coroutines", "Apache-2.0")
