@@ -1229,4 +1229,6 @@
     <string name="service_action_stop">Stop</string>
     <string name="home_toolkit">More PDF tools</string>
     <string name="home_about_toolkit">Watermarks, redaction, repair, page numbering, image tools and more</string>
+    <string name="home_tool_redact_pdf">Redact PDF</string>
+    <string name="home_about_redact_pdf">Cover selected areas on a PDF page</string>
 </resources>
